@@ -13,7 +13,7 @@ $db = new FacturaScripts\Core\Base\DataBase();
 $db->connect();
 Plugins::deploy();
 // The setup wizard would make these tables.
-foreach (['User', 'IdentificadorFiscal', 'Provincia', 'Ciudad', 'CodigoPostal'] as $name) {
+foreach (['User', 'LogMessage', 'IdentificadorFiscal', 'Provincia', 'Ciudad', 'CodigoPostal'] as $name) {
     $class = 'FacturaScripts\\Core\\Model\\' . $name;
     new $class();
 }

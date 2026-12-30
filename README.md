@@ -28,7 +28,7 @@ Necesitas FacturaScripts 2026.8 o posterior y PHP 8.1 o posterior.
 
 ## Qué se envía
 
-Solo el texto que escribes en el cuadro. El botón "Añadir los datos de la empresa" escribe el nombre y la web de la empresa en el cuadro, donde los ves antes de enviarlos; no aparece en las fichas de personas físicas. El texto va a Automatio, un servicio externo ([privacidad](https://automatio.ai/privacy)). La clave se guarda cifrada y nunca llega al navegador.
+Solo el texto que escribes en el cuadro. El botón "Añadir los datos de la empresa" escribe el nombre, la web, la ciudad y el país de la empresa en el cuadro, donde los ves antes de enviarlos; no aparece en las fichas de personas físicas. El texto va a Automatio, un servicio externo ([privacidad](https://automatio.ai/privacy)). La clave se guarda cifrada y nunca llega al navegador.
 
 Cada pregunta gasta créditos de la cuenta de Automatio a la que pertenece la clave. La página muestra cuántos.
 
