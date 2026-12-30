@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  facturascripts:
+    name: FacturaScripts ${{ matrix.facturascripts }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { facturascripts: "2026.85", php: "8.1" }
+          - { facturascripts: "2026.95", php: "8.4" }
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: plugin
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring, gd, curl, zip, openssl, bcmath, simplexml
+      - name: Build the zip
+        run: cd plugin && git archive --prefix=Automatio/ --format=zip -o ../Automatio.zip HEAD
+      - name: Set up FacturaScripts with the zip in it
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE facturas CHARACTER SET utf8mb4"
+          curl -fsSL -o core.zip https://github.com/NeoRazorX/facturascripts/releases/download/v${{ matrix.facturascripts }}/CORE.zip
+          unzip -q core.zip
+          mkdir -p facturascripts/Plugins
+          unzip -q Automatio.zip -d facturascripts/Plugins
+          cp plugin/tests/config.php facturascripts/config.php
+          php plugin/tests/demo.php facturascripts
+      - name: The plugin in a real browser
+        run: |
+          (node plugin/tests/fake-api.mjs > api.log 2>&1 &)
+          (PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8016 -t facturascripts plugin/tests/router.php > serve.log 2>&1 &)
+          sleep 2
+          mkdir browser && cp plugin/tests/browser.mjs browser && cd browser
+          npm init -y > /dev/null && npm install playwright@1 && npx playwright install --with-deps chromium
+          node browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.facturascripts }}
+          path: |
+            browser/shots
+            serve.log

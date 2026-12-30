@@ -1,0 +1,32 @@
+{% set currentView = fsc.getCurrentView() %}
+{% set panel = currentView.settings.automatio %}
+{% set subject = (fsc.views | first).model %}
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        {% if not panel.ready %}
+            <p class="mb-0">{{ trans('automatio-no-key') }} <a href="AutomatioConfig">{{ trans('automatio-open-settings') }}</a></p>
+        {% elseif not panel.allowed %}
+            <p class="mb-0">{{ trans('not-allowed-modify') }}</p>
+        {% else %}
+            {% if panel.about %}
+                <button type="button" class="btn btn-sm btn-outline-secondary mb-2 automatio-take" data-text="{{ panel.about }}">{{ trans('automatio-take') }}</button>
+            {% endif %}
+            <div data-automatio-desk data-draft="1" data-url="{{ subject.url() }}" data-labels="{{ panel.labels | json_encode }}"
+                 data-fields="{{ {action: 'automatio', multireqtoken: formToken(false)} | json_encode }}"></div>
+        {% endif %}
+    </div>
+</div>
+
+{% for item in currentView.cursor %}
+    <details class="card shadow mb-2 automatio-saved" data-id="{{ item.id }}">
+        <summary class="card-header">{{ item.title }} <small class="text-muted">{{ item.creation_date }} {{ item.nick }}</small></summary>
+        <div class="card-body">
+            <div class="automatio-desk"><div class="automatio-desk__answer border-0 p-0">{{ item.html() | raw }}</div></div>
+            <p class="text-muted">{{ trans('automatio-note') }}</p>
+            {% if panel.allowed %}
+                <button type="button" class="btn btn-sm btn-outline-danger automatio-delete">{{ trans('delete') }}</button>
+            {% endif %}
+        </div>
+    </details>
+{% endfor %}

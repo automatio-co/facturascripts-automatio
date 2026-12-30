@@ -1,0 +1,38 @@
+{% extends "Master/MenuTemplate.html.twig" %}
+
+{% block body %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h1 class="h3 mb-3">Automatio</h1>
+                    <p>{{ trans('automatio-intro') }}</p>
+                    <form action="{{ fsc.url() }}" method="post" autocomplete="off">
+                        {{ formToken() }}
+                        <input type="hidden" name="action" value="save">
+                        <label for="automatio-key" class="form-label">{{ trans('automatio-key') }}</label>
+                        <input type="password" id="automatio-key" name="key" class="form-control" maxlength="200" autocomplete="new-password"
+                               placeholder="{{ fsc.hasKey ? trans('automatio-key-kept') : 'aut_...' }}" required>
+                        <div class="form-text">
+                            {{ trans('automatio-key-help') }}
+                            <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener">{{ trans('automatio-key-make') }}</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">{{ trans('save') }}</button>
+                    </form>
+                    {% if fsc.hasKey %}
+                        <form action="{{ fsc.url() }}" method="post" class="mt-2">
+                            {{ formToken() }}
+                            <input type="hidden" name="action" value="remove">
+                            <button type="submit" class="btn btn-outline-danger">{{ trans('automatio-key-remove') }}</button>
+                        </form>
+                    {% endif %}
+                    <hr>
+                    <p class="mb-0 text-muted">{{ trans('automatio-sent') }}
+                        <a href="https://automatio.ai/privacy" target="_blank" rel="noopener">{{ trans('automatio-privacy') }}</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
